@@ -943,13 +943,12 @@ describe("orbio-openclaw plugin", () => {
     expect(text).toContain("Orbio API error: Orbio API returned an error. (request_id=req-text)");
   });
 
-  it("handles non-json successful payloads safely", async () => {
+  it("fails fast on non-json successful payloads", async () => {
     fetchMock.mockResolvedValueOnce(textResponse("ok-but-not-json", 200));
     const { handlers } = setupPlugin();
 
     const text = await invokeTool(handlers, "orbio_export_status", { export_id: "exp-123" });
-    expect(text).toContain("Export status:");
-    expect(parseJsonBlock(text)).toEqual({});
+    expect(text).toContain("Orbio API error: Orbio API returned an empty or invalid JSON success payload.");
   });
 
   it("handles 204 successful payloads safely", async () => {

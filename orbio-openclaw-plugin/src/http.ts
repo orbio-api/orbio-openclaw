@@ -132,7 +132,16 @@ export class OrbioHttpClient {
             return {} as T;
           }
           const payload = await this.parseJsonSafe(response);
-          return (payload ?? {}) as T;
+          if (payload === null) {
+            throw new OrbioApiError({
+              status: response.status,
+              code: "INVALID_JSON_RESPONSE",
+              detail: "Orbio API returned an empty or invalid JSON success payload.",
+              requestId: response.headers.get("X-Request-Id"),
+              retryAfter: response.headers.get("Retry-After"),
+            });
+          }
+          return payload as T;
         }
 
         if (response.status >= 500 && attempt < this.cfg.retryCount) {
