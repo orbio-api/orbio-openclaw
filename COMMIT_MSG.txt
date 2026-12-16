@@ -1,0 +1,5 @@
+fix: use reusable codex-pr-review workflow with gpt-5.4 model override
+
+The inline workflow was using codex@0.114.0 which is incompatible with
+the gpt-5.4 model. Switched to the reusable workflow pattern that
+explicitly sets review_model: gpt-5.4 and uses codex@0.130.0.
